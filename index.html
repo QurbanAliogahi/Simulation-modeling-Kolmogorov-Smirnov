@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>K–S Test for LCG</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f7f9fb;
+      color: #222;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    .container {
+      max-width: 600px;
+      margin: 20px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    input {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 8px;
+      text-align: center;
+    }
+    th {
+      background: #007bff;
+      color: white;
+    }
+    .result {
+      margin-top: 20px;
+      font-size: 18px;
+      text-align: center;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>Kolmogorov–Smirnov Test for LCG</h1>
+  <div class="container">
+    <label for="a">Enter a:</label>
+    <input type="number" id="a" value="3" />
+
+    <label for="c">Enter c:</label>
+    <input type="number" id="c" value="2" />
+
+    <label for="m">Enter m:</label>
+    <input type="number" id="m" value="16" />
+
+    <label for="x0">Enter X₀ (Seed):</label>
+    <input type="number" id="x0" value="5" />
+
+    <button onclick="runTest()">Run K–S Test</button>
+
+    <div id="output"></div>
+  </div>
+
+  <script>
+    function runTest() {
+      const a = parseInt(document.getElementById("a").value);
+      const c = parseInt(document.getElementById("c").value);
+      const m = parseInt(document.getElementById("m").value);
+      let X = parseInt(document.getElementById("x0").value);
+
+      const N = 10;
+      const D_alpha = 0.43;
+      let Xi = [];
+      let Ri = [];
+
+      // Generate random numbers using LCG
+      for (let i = 0; i < N; i++) {
+        Xi.push(X);
+        Ri.push(X / m);
+        X = (a * X + c) % m;
+      }
+
+      // Sort the random numbers
+      let sortedRi = [...Ri].sort((a, b) => a - b);
+
+      // Calculate D+ and D-
+      let Dplus = [];
+      let Dminus = [];
+      for (let i = 0; i < N; i++) {
+        Dplus.push((i + 1) / N - sortedRi[i]);
+        Dminus.push(sortedRi[i] - i / N);
+      }
+
+      let DplusMax = Math.max(...Dplus);
+      let DminusMax = Math.max(...Dminus);
+      let D = Math.max(DplusMax, DminusMax);
+
+      // Interpretation
+      let resultText = "";
+      if (D <= D_alpha) {
+        resultText = `✅ D = ${D.toFixed(4)} ≤ ${D_alpha}, so we **accept H₀**.
+        <br>The numbers appear random and uniformly distributed.`;
+      } else {
+        resultText = `❌ D = ${D.toFixed(4)} > ${D_alpha}, so we **reject H₀**.
+        <br>The numbers are not uniformly distributed.`;
+      }
+
+      // Display results in a table
+      let tableHTML = `
+      <table>
+        <tr><th>i</th><th>Xᵢ</th><th>Rᵢ = Xᵢ/m</th></tr>`;
+      for (let i = 0; i < N; i++) {
+        tableHTML += `<tr><td>${i}</td><td>${Xi[i]}</td><td>${Ri[i].toFixed(4)}</td></tr>`;
+      }
+      tableHTML += `</table>`;
+
+      document.getElementById("output").innerHTML = `
+        ${tableHTML}
+        <div class="result">
+          D⁺ = ${DplusMax.toFixed(4)}, D⁻ = ${DminusMax.toFixed(4)}, D = ${D.toFixed(4)}<br><br>
+          ${resultText}
+        </div>
+      `;
+    }
+  </script>
+  <footer style="margin-top: 40px; text-align: center; font-family: Arial, sans-serif;">
+    <hr style="border: 1px solid #ccc; width: 80%;">
+    <h3 style="color: #007bff;">Team Members</h3>
+    <p><strong>Qurban Ali</strong> (21SW009)</p>
+    <p><strong>Doha Qazi</strong> (21SW115)</p>
+    <p><strong>Faiza Soomro</strong> (21SW157)</p>
+    <h4 style="margin-top: 15px; color: #333;">Subject: <span style="color: #007bff;">Simulation Modeling</span></h4>
+  </footer>
+
+</body>
+</html>
